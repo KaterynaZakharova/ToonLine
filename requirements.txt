@@ -1,0 +1,10 @@
+fastapi==0.141.1
+uvicorn==0.52.1
+websockets==16.0
+python-multipart==0.0.32
+pydantic-settings==2.15.0
+twilio==9.14.1
+twilio-agent-connect==2.8.0
+httpx==0.28.1
+httpx-sse==0.4.3
+socksio==1.0.0

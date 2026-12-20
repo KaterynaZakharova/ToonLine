@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ToonLine · Character Calls</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand">
+        <svg aria-hidden="true" width="42" height="42" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="23" fill="#172c50" />
+          <path
+            fill="#ffbf55"
+            d="M25 4 Q25 22 43 23 Q26 24 24 43 Q22 26 6 24 Q22 21 25 4"
+          />
+          <circle cx="34" cy="12" r="2" fill="#fff" /></svg
+        >ToonLine
+      </div>
+      <div class="badge" id="mode">Connecting</div>
+    </header>
+    <main>
+      <aside>
+        <img
+          src="/pipflare.png"
+          alt="Captain Pipflare, a puffin pilot with an orange telephone in front of the glowing park at night."
+        />
+      </aside>
+      <div class="panel">
+        <section id="start">
+          <span class="kicker">Character calls</span>
+          <h1>A call from<br />Captain Pipflare<span>.</span></h1>
+          <p id="intro">Connecting to the park…</p>
+          <form id="dial">
+            <div class="ticket">
+              <label
+                >Character<select name="character">
+                  <option value="pipflare">Captain Pipflare</option>
+                </select></label
+              >
+              <label
+                >Visit<select name="visit">
+                  <option value="demo">Max’s demo visit</option>
+                </select></label
+              >
+            </div>
+            <p class="rides">
+              Meteor Mountain &nbsp;·&nbsp; Dino River &nbsp;·&nbsp; Moon Base
+            </p>
+            <fieldset hidden disabled id="liveFields">
+              <label
+                >Your phone number<input
+                  name="number"
+                  type="tel"
+                  autocomplete="tel"
+                  placeholder="+12025550123"
+                  pattern="\+[1-9][0-9]{7,14}"
+                  required
+              /></label>
+              <label
+                >Judge code<input
+                  name="code"
+                  autocomplete="off"
+                  type="password"
+                  placeholder="Private demo code"
+                  required
+                  maxlength="128"
+              /></label>
+              <label class="check"
+                ><input type="checkbox" name="consent" required />I’m 18+ and agree to one AI call to my own number. Google Gemini may review my dialogue. I’ll use fictional details only.</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="recall" />Remember ride interests
+                for return calls on this number.</label
+              >
+            </fieldset>
+            <button id="launch" disabled>
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <path
+                  d="M5 3H3Q2 3 2 5C2 14 10 22 19 22Q21 22 21 20V16L16 14 13 17Q8 14 7 11L10 8 8 3Z"
+                /></svg
+              ><span id="cta">Please wait</span>
+            </button>
+          </form>
+          <small id="note"></small>
+        </section>
+        <section hidden id="during">
+          <span class="kicker">Captain Pipflare</span>
+          <h1 id="status" aria-live="polite">Calling…</h1>
+          <p id="hint"></p>
+          <div hidden id="chat">
+            <div id="transcript" role="log"></div>
+            <div class="suggest" id="presets"></div>
+            <form id="reply">
+              <input
+                aria-label="Your response"
+                id="text"
+                maxlength="500"
+                required
+                placeholder="Say something to the captain"
+              /><button>Send</button>
+            </form>
+            <button id="end" class="secondary">End rehearsal</button>
+          </div>
+          <button id="open" hidden>View visitor feedback →</button>
+          <button class="reset secondary" hidden>Start over</button>
+        </section>
+        <section hidden id="dashboard">
+          <span class="kicker" id="reportLabel">Visit report</span>
+          <h1>Visitor feedback<span>.</span></h1>
+          <p id="summary"></p>
+          <div id="cards"></div>
+          <dl id="details"></dl>
+          <small id="stats"></small>
+          <button class="reset">Start over</button>
+        </section>
+        <p id="error" role="alert"></p>
+      </div>
+    </main>
+    <footer>
+      <span>ToonLine &nbsp; / &nbsp; Starfall Kingdom</span
+      ><span>Adult demo &nbsp;·&nbsp; Use fictional details only</span>
+    </footer>
+  </body>
+</html>
