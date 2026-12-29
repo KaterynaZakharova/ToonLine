@@ -15,6 +15,8 @@ def twiml(cfg, session):
             action_url=cfg.public_base_url + "/voice/done",
             welcome_greeting=session.greeting,
             language="en-US",
+            tts_provider="ElevenLabs",
+            voice="X0OlboMy8IokFgiaogMc-v4-0.35_0.8",
             interruptible="speech",
             welcome_greeting_interruptible="speech",
             report_input_during_agent_speech="speech",
