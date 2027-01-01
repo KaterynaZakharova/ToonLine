@@ -37,13 +37,52 @@ function bubble(text, me = false) {
   box.append(node("p", text, me ? "me" : ""));
   box.scrollTop = box.scrollHeight;
 }
+let selected;
 async function init() {
+  const park = await api("/api/park");
+  const picker = document.querySelector("select[name=character]");
+  picker.replaceChildren(
+    ...park.characters.map((c) => new Option(c.name, c.id)),
+  );
+  $("parkName").textContent = park.name;
+  document.querySelector(".rides").textContent =
+    park.visit.join(" · ") || "Open visit · no preset rides";
+  function select() {
+    selected = park.characters.find((c) => c.id === picker.value);
+    $("heroName").textContent = $("activeName").textContent = selected.name;
+    const image = document.querySelector("aside img");
+    image.src = selected.image;
+    image.alt = selected.name;
+  }
+  picker.onchange = select;
+  select();
+  const first = park.visit[0] || park.rides[0];
+  const choices = first
+    ? [[first, first + " was great! But the line took forever."]]
+    : [];
+  if (park.visit[1])
+    choices.push([
+      park.visit[1],
+      park.visit[1] +
+        (park.visit[1] === "Dino River"
+          ? " was amazing! I love dinosaurs."
+          : " was amazing!"),
+    ]);
+  choices.push(
+    ["Park news", "What is the latest news?"],
+    ["Offers", "What offers are available?"],
+  );
+  for (const [title, text] of choices) {
+    const b = node("button", title);
+    b.onclick = () => speak(text);
+    $("presets").append(b);
+  }
   live = (await api("/health")).live;
   $("mode").textContent = live ? "Phone line" : "Rehearsal";
   $("mode").classList.toggle("live", live);
   $("intro").textContent = live
-    ? "Your puffin pilot is ready to hear about your park visit. Pick up the phone and jump into the story."
-    : "Step into Max’s shoes after a day at the park. Tell our puffin pilot what made you laugh, scream or wish the line moved faster.";
+    ? "Your character is ready to hear about your park visit. Pick up the phone and jump into the story."
+    : "Step into Max’s shoes after a day at the park. Tell your character what made you laugh, scream or wish the line moved faster.";
   $("liveFields").hidden = $("liveFields").disabled = !live;
   $("cta").textContent = live ? "Call me" : "Start rehearsal";
   $("note").textContent = live
@@ -71,7 +110,7 @@ async function poll() {
       result = data.report;
       $("chat").hidden = true;
       $("hint").textContent =
-        "The visit report is ready. See what the captain learned.";
+        "The visit report is ready. See what your character learned.";
       $("open").hidden = false;
       return;
     }
@@ -83,7 +122,7 @@ async function poll() {
     }
     if (data.status === "connected")
       $("hint").textContent =
-        "Try interrupting the captain to ask who Professor Nova is. Hang up when you’re ready to see feedback.";
+        "Try interrupting your character to ask about park news. Hang up when you’re ready to see feedback.";
   } catch (e) {
     error(e);
     document.querySelector("#during .reset").hidden = false;
@@ -104,14 +143,15 @@ $("dial").onsubmit = async (e) => {
           consent: f.has("consent"),
           recall: f.has("recall"),
         })
-      : await api("/practice", {});
+      : await api("/practice", { character: f.get("character") });
     key = data.id;
     e.target.reset();
+    e.target.elements.character.value = selected.id;
     show("during");
     $("chat").hidden = live;
     $("status").textContent = live ? "Calling…" : "On the line";
     $("hint").textContent = live
-      ? "Pick up your phone to talk to Captain Pipflare."
+      ? "Pick up your phone to talk to " + selected.name + "."
       : "Choose a reply or type your own. End the rehearsal to see the visit report.";
     if (live) poll();
     else bubble(data.reply);
@@ -142,15 +182,6 @@ $("reply").onsubmit = (e) => {
   speak($("text").value);
 };
 $("end").onclick = () => speak("Goodbye!");
-for (const [title, text] of [
-  ["The big drop", "Scary-good! But the line took forever."],
-  ["Professor Nova", "Who is Professor Nova?"],
-  ["Dino River", "Dino River was amazing! I love dinosaurs."],
-]) {
-  const b = node("button", title);
-  b.onclick = () => speak(text);
-  $("presets").append(b);
-}
 $("open").onclick = () => {
   show("dashboard");
   $("reportLabel").textContent = live ? "Visit report" : "Rehearsal report";

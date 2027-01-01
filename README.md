@@ -23,9 +23,25 @@ python -m uvicorn app.main:create_app --factory --ws websockets-sansio --no-acce
 
 On Windows PowerShell, use `.\.venv\Scripts\Activate.ps1` in place of the second command, or run the remaining commands using `.\.venv\Scripts\python.exe` directly.
 
-Open [localhost:8000](http://localhost:8000). Select **Start rehearsal**, then **The big drop**, **Professor Nova**, **Dino River**, **End rehearsal** and **View visitor feedback**. The scripted text rehearsal runs without phone numbers, API keys or paid calls. It shares the call controller, feedback tools, storage and report UI. It cannot demonstrate voice timing or barge-in.
+Open [localhost:8000](http://localhost:8000). Select **Start rehearsal**, then **Meteor Mountain**, ask “Who is Professor Nova?”, then select **Dino River**, **End rehearsal** and **View visitor feedback**. The scripted text rehearsal runs without phone numbers, API keys or paid calls. It shares the call controller, feedback tools, storage and report UI. It cannot demonstrate voice timing or barge-in.
 
 **For real calls, follow [setup and deployment](docs/setup.md).** See the [handset test and demo script](docs/demo-flow.md) and [API review and implementation plan](IMPLEMENTATION_PLAN.md).
+
+## Manage your park
+
+1. For an existing installation, keep your server’s `.env` and SQLite database. Run `python -m pip install -r requirements.txt` in the project environment to include Pillow. The server adds tables to the existing database automatically.
+2. Set `ADMIN_PASSWORD` in `.env` to a unique secret of at least 12 characters, different from `DEMO_CODE`. Sign-in stays disabled until configured. Restart the single server worker.
+3. Open [Park studio](http://localhost:8000/admin) and sign in as `admin`. With `LIVE=true`, use the HTTPS address of your Cloudflare tunnel followed by `/admin`. The session expires after eight hours, another login or a server restart.
+4. In **Characters**, upload a still PNG, JPEG or WebP (up to 5 MB and 16 megapixels), enter a name and select a voice. Add a short personality if desired. Key 1 belongs to Captain Pipflare. Keys 2–9 are assigned automatically. Visitors select a character before requesting a call. Incoming callers press the announced key to confirm adult consent and select a character.
+5. In **Park information**, enter the park name and up to 30 attractions. Check **Visited** for the attractions in Max’s sample visit. Each ride has an internal ID so feedback stays associated with it. Type or import UTF-8 text files for offers, rewards, news and other information. Save, then refresh the visitor page to see the changes.
+
+### ElevenLabs voices
+
+Keep the first entry in `app/voices.json`. Fill the blank values with 20-character ElevenLabs voice IDs, rename the labels as desired and restart. Empty entries stay disabled. ToonLine appends `-v4-0.35_0.8` to each chosen ID for Twilio. Reassign existing characters through the editor if changing IDs in the file. Text rehearsal does not synthesize audio.
+
+### What the character knows
+
+The server takes a snapshot when a call starts. Gemini receives the park guide as reference material on each turn. Keep updates concise, include offer dates and eligibility, and remove expired items manually. Each section allows 1,500 characters. The combined limit for updates, ride names and descriptions is 10,000 characters. Only enter fictional, visitor-safe information. Characters can describe rewards but cannot grant them. Rehearsal uses scripted replies and can show saved notes when asked about a category.
 
 ## How the call works
 

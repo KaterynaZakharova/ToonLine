@@ -17,11 +17,15 @@ def digest(token):
     return hashlib.sha256(token.encode()).hexdigest()
 
 
+from .catalog import Catalog
+
+
 class Controller:
     def __init__(self, cfg, model):
         self.cfg = cfg
         self.model = model
         self.store = Store(cfg.database_url)
+        self.catalog = Catalog(self.store.db)
         self.active = {}
         self.tools = {}
         self.loops = {}
@@ -47,7 +51,10 @@ class Controller:
             )
         self.dials.append((t, key))
 
-    def prepare(self, number="", inbound=False, recall=False, sid=""):
+    def prepare(
+        self, number="", inbound=False, recall=False, sid="", character="pipflare"
+    ):
+        snapshot, visited = self.catalog.snapshot(character)
         if len(self.active) >= 32:
             raise HTTPException(503, "All lines are busy.")
         token = uid()
@@ -56,6 +63,7 @@ class Controller:
         if inbound:
             s = CallSession(
                 id=digest(token),
+                **snapshot,
                 sid=sid,
                 mode=Mode.FREE,
                 visitor=returning,
@@ -65,8 +73,9 @@ class Controller:
         else:
             s = CallSession(
                 id=digest(token),
+                **snapshot,
                 visitor=returning or VisitorProfile(),
-                visit=Visit(consent=True),
+                visit=Visit(consent=True, rides=visited, character=character),
                 recall=recall,
             )
         event(s, "call_received", direction=s.direction)
@@ -90,7 +99,12 @@ class Controller:
         self.timers.pop(s.id).cancel()
         s.status = "connected"
         self.store.update(s)
-        loop = Relay(s, self.model, send, self.tools[s.id])
+        model = (
+            self.model.for_session(s)
+            if hasattr(self.model, "for_session")
+            else self.model
+        )
+        loop = Relay(s, model, send, self.tools[s.id])
         self.loops[s.id] = loop
         event(s, "connected")
         return loop
@@ -143,5 +157,5 @@ class Controller:
             await loop.writer
         if s.stage == "goodbye":
             await self.finish(s)
-            return "Keep your feathers high! Captain Pipflare, signing off."
+            return f"{s.character.name}, signing off. See you soon!"
         return "".join(m.get("token", "") for m in out).strip()

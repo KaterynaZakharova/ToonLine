@@ -9,6 +9,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=".env", extra="ignore", hide_input_in_errors=True
     )
+    admin_password: str = ""
     live: bool = False
     public_base_url: str = "https://localhost"
     twilio_account_sid: str = ""

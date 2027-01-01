@@ -39,6 +39,7 @@ class Character:
     style: str = "Warm, short and specific. A little dry humor. Occasionally say 'Feathers aloft!' Never use stage directions."
     backstory: str = "Professor Nova invents the park's machines. Your tiny robot Thimble turns green on rides and insists it is a software update."
     id: str = "pipflare"
+    voice: str = "X0OlboMy8IokFgiaogMc"
 
 
 @dataclass(frozen=True)
@@ -108,6 +109,10 @@ class Visit:
 
 @dataclass
 class CallSession:
+    character: Character = PILOT
+    park_name: str = "Starfall Kingdom"
+    park: dict = field(default_factory=lambda: dict(PARK))
+    updates: dict = field(default_factory=dict)
     id: str = field(default_factory=uid)
     sid: str = ""
     mode: Mode = Mode.POST
@@ -131,9 +136,19 @@ class CallSession:
 
     @property
     def greeting(self):
-        intro = "Captain Pipflare here, your AI puffin pilot from Starfall Kingdom!"
+        role = "puffin pilot" if self.character.id == "pipflare" else "park guide"
+        intro = f"{self.character.name} here, your AI {role} from {self.park_name}!"
         if self.mode == Mode.POST:
-            return f"Hey {self.visitor.nickname}! {intro} My robot turned green on Meteor Mountain. How did that big drop feel to you?"
+            start = f"Hey {self.visitor.nickname}! {intro}"
+            if not self.visit.rides:
+                return start + " What was your favorite part of the visit?"
+            ride = self.park[self.visit.rides[0]].name
+            if self.character.id == "pipflare" and ride == "Meteor Mountain":
+                return (
+                    start
+                    + " My robot turned green on Meteor Mountain. How did that big drop feel to you?"
+                )
+            return start + f" Tell me about {ride}. What stood out?"
         if self.memories:
             return f"{intro} Ready for another adventure with {self.memories[0]}?"
         return f"{intro} What should we explore today?"

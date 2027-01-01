@@ -16,11 +16,13 @@ def twiml(cfg, session):
             welcome_greeting=session.greeting,
             language="en-US",
             tts_provider="ElevenLabs",
-            voice="X0OlboMy8IokFgiaogMc-v4-0.35_0.8",
+            voice=session.character.voice + "-v4-0.35_0.8",
             interruptible="speech",
             welcome_greeting_interruptible="speech",
             report_input_during_agent_speech="speech",
-            hints="Pipflare,Professor Nova,Meteor Mountain,Dino River,Moon Base",
+            hints=",".join(
+                [session.character.name] + [r.name for r in session.park.values()][:10]
+            ),
             custom_parameters={"session": session.id},
         ),
     )

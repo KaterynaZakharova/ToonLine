@@ -31,7 +31,11 @@
       <div class="panel">
         <section id="start">
           <span class="kicker">Character calls</span>
-          <h1>A call from<br />Captain Pipflare<span>.</span></h1>
+          <h1>
+            A call from<br /><span id="heroName" style="color: inherit"
+              >Captain Pipflare</span
+            ><span>.</span>
+          </h1>
           <p id="intro">Connecting to the park…</p>
           <form id="dial">
             <div class="ticket">
@@ -69,7 +73,9 @@
                   maxlength="128"
               /></label>
               <label class="check"
-                ><input type="checkbox" name="consent" required />I’m 18+ and agree to one AI call to my own number. Google Gemini may review my dialogue. I’ll use fictional details only.</label
+                ><input type="checkbox" name="consent" required />I’m 18+ and
+                agree to one AI call to my own number. Google Gemini may review
+                my dialogue. I’ll use fictional details only.</label
               >
               <label class="check"
                 ><input type="checkbox" name="recall" />Remember ride interests
@@ -95,7 +101,7 @@
           <small id="note"></small>
         </section>
         <section hidden id="during">
-          <span class="kicker">Captain Pipflare</span>
+          <span class="kicker" id="activeName">Captain Pipflare</span>
           <h1 id="status" aria-live="polite">Calling…</h1>
           <p id="hint"></p>
           <div hidden id="chat">
@@ -128,7 +134,9 @@
       </div>
     </main>
     <footer>
-      <span>ToonLine &nbsp; / &nbsp; Starfall Kingdom</span
+      <span
+        >ToonLine &nbsp; / &nbsp;
+        <span id="parkName">Starfall Kingdom</span></span
       ><span>Adult demo &nbsp;·&nbsp; Use fictional details only</span>
     </footer>
   </body>

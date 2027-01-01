@@ -22,6 +22,7 @@ from requests import RequestException
 from tac.models.voice import SetupMessage
 from twilio.base.exceptions import TwilioException
 
+from .admin import install
 from .config import PHONE, Settings
 from .controller import Controller, digest
 from .domain import event
@@ -29,12 +30,16 @@ from .provider import GeminiProvider, Rehearsal
 from .voice import Voice, signed, twiml
 
 
-class Dial(BaseModel):
+class Choice(BaseModel):
+    character: str = Field(default="pipflare", max_length=40)
+
+
+class Dial(Choice):
     number: str = Field(pattern=PHONE)
     consent: StrictBool
     code: str = Field(max_length=128)
     recall: StrictBool = False
-    character: Literal["pipflare"] = "pipflare"
+
     visit: Literal["demo"] = "demo"
 
 
@@ -71,9 +76,12 @@ def create_app(cfg=None, voice=None, provider=None):
         openapi_url=None,
     )
     app.state.controller = ctrl
+    install(app, ctrl)
 
     @app.exception_handler(RequestValidationError)
     async def invalid(request, exc):
+        if request.url.path.startswith("/api/admin"):
+            return JSONResponse({"detail": str(exc.errors()[0]["msg"])}, 422)
         return JSONResponse(
             {"detail": "Check the number, consent and form fields."}, 422
         )
@@ -96,7 +104,9 @@ def create_app(cfg=None, voice=None, provider=None):
         ):
             raise HTTPException(403, "This destination isn't enabled for the demo.")
         ctrl.limit(data.number)
-        s, token = ctrl.prepare(data.number, recall=data.recall)
+        s, token = ctrl.prepare(
+            data.number, recall=data.recall, character=data.character
+        )
         try:
             sid = await voice.dial(s, data.number)
             if not sid or (s.sid and sid != s.sid):
@@ -128,8 +138,10 @@ def create_app(cfg=None, voice=None, provider=None):
     if not cfg.live:
 
         @app.post("/practice")
-        async def practice():
-            s, token = ctrl.prepare(recall=True)
+        async def practice(data: Choice | None = None):
+            s, token = ctrl.prepare(
+                recall=True, character=data.character if data else "pipflare"
+            )
             return {"id": token, "reply": s.greeting}
 
         @app.post("/practice/turn")
@@ -165,7 +177,10 @@ def create_app(cfg=None, voice=None, provider=None):
             method="POST",
         )
         gather.say(
-            "Welcome to ToonLine. This private AI demo is for invited adults only. Google Gemini processes dialogue and may review it. Use fictional details only. If you are at least eighteen and agree, press one."
+            "Welcome to ToonLine. This private AI demo is for invited adults only. Google Gemini processes dialogue and may review it. Use fictional details only. If you are at least eighteen and agree, choose your character. "
+            + " ".join(
+                f"Press {c['digit']} for {c['name']}." for c in ctrl.catalog.cast()
+            )
         )
         response.hangup()
         return Response(str(response), media_type="application/xml")
@@ -175,7 +190,15 @@ def create_app(cfg=None, voice=None, provider=None):
         form = await verified(request)
         if form.get("To") != cfg.twilio_phone_number:
             raise HTTPException(403)
-        if form.get("Digits") != "1":
+        selection = next(
+            (
+                c["id"]
+                for c in ctrl.catalog.cast()
+                if str(c["digit"]) == form.get("Digits")
+            ),
+            None,
+        )
+        if not selection:
             return Response(
                 "<Response><Hangup/></Response>", media_type="application/xml"
             )
@@ -185,6 +208,7 @@ def create_app(cfg=None, voice=None, provider=None):
             s, _ = ctrl.prepare(
                 number if re.fullmatch(PHONE, number) else "",
                 inbound=True,
+                character=selection,
                 sid=form["CallSid"],
             )
         return Response(twiml(cfg, s), media_type="application/xml")
@@ -193,7 +217,7 @@ def create_app(cfg=None, voice=None, provider=None):
     async def done(request: Request):
         form = await verified(request)
         goodbye = (
-            "Keep your feathers high! Captain Pipflare, signing off."
+            "Thanks for visiting! ToonLine, signing off."
             if "goodbye" in form.get("HandoffData", "")
             else "My radio lost the signal. See you next flight!"
         )

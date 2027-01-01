@@ -60,7 +60,7 @@ class Store:
                     s.visit.id if s.visit else None,
                     s.direction,
                     s.mode.value,
-                    PILOT.id,
+                    s.character.id,
                     s.started,
                     None,
                     s.status,
@@ -99,18 +99,18 @@ class Store:
         if row:
             return {"status": row[0], "report": json.loads(row[1]) if row[1] else None}
 
-    def memories(self, visitor):
+    def memories(self, visitor, character=PILOT.id):
         rows = self.db.execute(
             """SELECT data FROM memory WHERE visitor=? AND character=?
           ORDER BY json_extract(data,'$.last_confirmed_at') DESC LIMIT 3""",
-            (visitor, PILOT.id),
+            (visitor, character),
         )
         return [CharacterMemory.model_validate_json(row[0]) for row in rows]
 
-    def remember(self, visitor, memory: CharacterMemory):
+    def remember(self, visitor, memory: CharacterMemory, character=PILOT.id):
         with self.db:
             self.db.execute(
                 """INSERT INTO memory VALUES(?,?,?,?) ON CONFLICT(visitor,character,interest)
                 DO UPDATE SET data=json_set(excluded.data,'$.created_at',json_extract(memory.data,'$.created_at'))""",
-                (visitor, PILOT.id, memory.interest, memory.model_dump_json()),
+                (visitor, character, memory.interest, memory.model_dump_json()),
             )

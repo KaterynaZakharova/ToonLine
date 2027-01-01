@@ -1,14 +1,16 @@
 """All persisted interpretation is assembled from a closed vocabulary."""
 
 import re
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
 from .domain import PARK, now
 from .engine import mentioned
 
-Ride = Literal["meteor", "dino", "moon", "galaxy", "nebula"]
+Ride = Annotated[
+    str, Field(pattern=r"^(meteor|dino|moon|galaxy|nebula|ride_[0-9a-f]{10})$")
+]
 Interest = Literal["dinosaurs", "space", "thrills", "gentle", "water", "racing"]
 INTERESTS = {
     "space": "space rides",
@@ -41,8 +43,8 @@ class FeedbackRecord(Reaction):
     source_turn: int
     timestamp: str = Field(default_factory=now)
 
-    def display(self):
-        name = PARK[self.attraction].name
+    def display(self, park=PARK):
+        name = park[self.attraction].name
         label = {
             "positive": "enjoyed",
             "negative": "disliked",
@@ -69,13 +71,13 @@ class CharacterMemory(Strict):
     last_confirmed_at: str = Field(default_factory=now)
 
 
-def fallback(text, focus):
+def fallback(text, focus, park=PARK):
     """Narrow deterministic fallback for a rehearsal or unavailable extraction service."""
     interests = []
     reactions = []
     text = text.lower().replace("scary-good", "great").replace("scary good", "great")
     for clause in re.split(r"[.!?,;]|\b(?:but|and|although|however)\b", text):
-        keys = mentioned(clause)
+        keys = mentioned(clause, park)
         if keys:
             focus = keys[-1]
         liked = re.search(

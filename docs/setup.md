@@ -2,7 +2,7 @@
 
 ## 1. Start in rehearsal mode
 
-Run the [README commands](../README.md) first. No environment file is necessary. The app creates the SQLite tables at startup, loads five attractions and the character from app/domain.py, and creates Max's seeded visit when a call starts. The static frontend and API share the same port. Check [health](http://localhost:8000/health) for a successful response with live set to false.
+Run the [README commands](../README.md) first. No environment file is necessary. The app creates the SQLite tables at startup, seeds five attractions and Captain Pipflare on first launch, and creates Max's seeded visit when a call starts. The static frontend and API share the same port. Check [health](http://localhost:8000/health) for a successful response with live set to false.
 
 ## 2. Prepare the adult phone demo
 
@@ -38,6 +38,7 @@ Use the first as DEMO_CODE and the second as IDENTITY_KEY. Keep the latter stabl
 | LIVE | true |
 | PUBLIC_BASE_URL | HTTPS origin from the tunnel |
 | TWILIO_ACCOUNT_SID and TWILIO_AUTH_TOKEN | Account SID and matching Auth Token for the account owning the number. The latter verifies webhook signatures. |
+| ADMIN_PASSWORD | Unique password for the optional [park studio](../README.md#manage-your-park), minimum 12 characters. |
 | TWILIO_PHONE_NUMBER | Your voice-enabled Twilio number, including plus and country code |
 | GEMINI_API_KEY | Free-tier AI Studio key. Keep it on the server. |
 | GEMINI_MODEL | gemini-3.5-flash-lite for dialogue and the single post-call extraction |
@@ -54,7 +55,7 @@ Twilio Console → Phone Numbers → Manage → Active numbers → select the nu
 
 | Endpoint | Use |
 |---|---|
-| POST /voice/consent | Signed inbound keypad response. Press 1 to confirm age and consent. Any other key or silence ends the call. |
+| POST /voice/consent | Signed inbound keypad response. Press the announced character key to confirm age and consent. Key 1 selects Pipflare. Unassigned keys or silence end the call. |
 | POST /voice/status | Outbound progress and unsuccessful calls |
 | WSS /voice/relay | Live text and interruption events |
 | POST /voice/done | Connect action, final line and hangup |

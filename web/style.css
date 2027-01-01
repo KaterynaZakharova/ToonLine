@@ -454,3 +454,9 @@ dd {
     font-size: 34px;
   }
 }
+h1,
+.rides,
+#parkName,
+#activeName {
+  overflow-wrap: anywhere;
+}

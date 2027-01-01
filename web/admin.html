@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>ToonLine · Park studio</title>
+    <link rel="stylesheet" href="/admin.css" />
+    <script defer src="/admin.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <div class="logo"><b>✦</b> ToonLine <span>Park studio</span></div>
+        <nav>
+          <a href="/" target="_blank" rel="noopener">Visitor page </a
+          ><button id="logout" hidden>Sign out</button>
+        </nav>
+      </div>
+    </header>
+    <main class="wrap">
+      <section id="gate" hidden>
+        <img src="/pipflare.png" alt="Captain Pipflare" />
+        <form id="login">
+          <div class="eyebrow">Park studio</div>
+          <h1>Welcome back.</h1>
+          <p>Sign in to manage your characters and park information.</p>
+          <label
+            >Username<input
+              name="username"
+              autocomplete="username"
+              value="admin"
+              required
+          /></label>
+          <label
+            >Password<input
+              type="password"
+              name="password"
+              autocomplete="current-password"
+              required
+          /></label>
+          <button class="primary">Sign in →</button>
+          <p role="alert" id="gateError"></p>
+        </form>
+      </section>
+      <section id="studio" hidden>
+        <div class="eyebrow">Park workspace</div>
+        <h1 id="parkTitle"></h1>
+        <div class="tabs">
+          <button id="castTab" aria-pressed="true">
+            Characters <span id="count"></span></button
+          ><button id="guideTab" aria-pressed="false">Park information</button>
+        </div>
+        <div id="castPanel">
+          <div class="bar title">
+            <div>
+              <h2>Callable characters</h2>
+              <p>
+                Choose a character on the visitor page or dial their key on a
+                call.
+              </p>
+            </div>
+            <button id="add" class="primary">+ Add character</button>
+          </div>
+          <div id="roster"></div>
+          <p class="info">
+            Each character gets a phone key from 1 to 9. To add voice options,
+            fill the empty IDs in <code>app/voices.json</code> and restart
+            ToonLine.
+          </p>
+        </div>
+        <form id="guide" hidden>
+          <div class="bar title">
+            <div>
+              <h2>Park information</h2>
+              <p>Published changes apply to new calls with every character.</p>
+            </div>
+            <button class="primary">Save park information</button>
+          </div>
+          <article>
+            <label
+              >Park name<input name="park" maxlength="60" required
+            /></label>
+          </article>
+          <article>
+            <div class="bar">
+              <h3>Attractions</h3>
+              <button type="button" class="outline" id="addRide">
+                + Add attraction
+              </button>
+            </div>
+            <p>
+              Give each attraction a unique name for feedback reports. Check
+              “Visited” to include it in Max’s demo visit.
+            </p>
+            <div id="rides"></div>
+            <p id="empty" hidden>
+              No attractions yet. Calls will start with a general question.
+            </p>
+          </article>
+          <article>
+            <h3>Conversation notes</h3>
+            <p>
+              Write naturally or import a UTF-8 .txt file. Include dates and
+              conditions. Remove expired news and offers. Use fictional,
+              visitor-safe information only.
+            </p>
+            <div id="noteFields"></div>
+          </article>
+          <div class="bar bottom">
+            <small id="length"></small
+            ><button class="primary">Save park information</button>
+          </div>
+        </form>
+      </section>
+      <div id="message" role="status" hidden></div>
+    </main>
+    <dialog id="editor">
+      <form id="member">
+        <div class="bar">
+          <h2 id="heading">Add character</h2>
+          <button class="close" type="button" aria-label="Close">×</button>
+        </div>
+        <div class="portrait">
+          <img id="preview" hidden alt="Portrait preview" />
+          <div>
+            <label
+              >Website image<input
+                id="image"
+                name="image"
+                type="file"
+                accept="image/png,image/jpeg,image/webp" /></label
+            ><small>PNG, JPEG or WebP · up to 5 MB · portrait works best</small>
+          </div>
+        </div>
+        <label
+          >Character name<input
+            name="name"
+            maxlength="45"
+            placeholder="e.g. Scout Maple"
+            required
+        /></label>
+        <label>ElevenLabs voice<select name="voice" required></select></label>
+        <small id="voiceDetail"></small>
+        <label
+          >Personality and backstory <small>Optional</small
+          ><textarea
+            name="persona"
+            maxlength="500"
+            rows="4"
+            placeholder="A curious forest ranger who collects lost hats and tells short stories."
+          ></textarea>
+        </label>
+        <p role="alert" id="editorError"></p>
+        <div class="bar">
+          <button type="button" class="danger" id="remove">Delete</button
+          ><button class="primary" id="publish">Add character</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>
